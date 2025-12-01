@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card mx-auto mt-4" style="max-width: 500px;">
+    <div class="card-header bg-warning text-dark">Edit Doctor Details (Admin)</div>
+    <div class="card-body">
+        <form method="POST">
+            <div class="mb-3">
+                <label>Doctor Name</label>
+                <input type="text" name="username" class="form-control" value="{{ doctor.username }}" required>
+            </div>
+            <div class="mb-3">
+                <label>Specialization</label>
+                <input type="text" name="specialization" class="form-control" value="{{ doctor.specialization }}" required>
+            </div>
+            <div class="mb-3">
+                <label>Availability (Text)</label>
+                <input type="text" name="availability" class="form-control" value="{{ doctor.availability }}" placeholder="e.g. Mon-Fri 9-5">
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Update Doctor</button>
+            <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary w-100 mt-2">Cancel</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

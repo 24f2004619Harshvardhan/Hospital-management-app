@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card mx-auto mt-4" style="max-width: 500px;">
+    <div class="card-header bg-primary text-white">Edit My Profile</div>
+    <div class="card-body">
+        <form method="POST">
+            <div class="mb-3">
+                <label>Username</label>
+                <input type="text" name="username" class="form-control" value="{{ patient.username }}" required>
+            </div>
+            <div class="mb-3">
+                <label>Change Password (leave blank to keep current)</label>
+                <input type="password" name="password" class="form-control" placeholder="New Password">
+            </div>
+            <button type="submit" class="btn btn-success w-100">Save Changes</button>
+            <a href="{{ url_for('patient_dashboard') }}" class="btn btn-secondary w-100 mt-2">Cancel</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

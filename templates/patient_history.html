@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+    <div class="card-header bg-info text-white">
+        Medical History: {{ patient.username }} (ID: {{ patient.id }})
+    </div>
+    <div class="card-body">
+        <a href="{{ url_for('doctor_dashboard') }}" class="btn btn-secondary mb-3">Back to Dashboard</a>
+        
+        <ul class="list-group">
+            {% for item in history %}
+            <li class="list-group-item">
+                <strong>{{ item.date }}</strong> - Dr. {{ item.doctor.username }}<br>
+                <span class="text-success">Diagnosis: {{ item.diagnosis }}</span><br>
+                <span class="text-muted">Prescription: {{ item.prescription }}</span>
+            </li>
+            {% else %}
+            <li class="list-group-item">No completed medical records found.</li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+{% endblock %}

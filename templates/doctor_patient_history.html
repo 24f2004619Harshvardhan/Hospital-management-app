@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3>Medical History: <span class="text-primary">{{ patient.username }}</span></h3>
+        <a href="{{ url_for('doctor_dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            {% if not history %}
+                <p class="text-muted">No previous medical records found for this patient.</p>
+            {% else %}
+                <ul class="list-group list-group-flush">
+                    {% for record in history %}
+                    <li class="list-group-item">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h5 class="mb-1">Dr. {{ record.doctor.username }} <small class="text-muted">({{ record.doctor.specialization }})</small></h5>
+                            <small>{{ record.date }}</small>
+                        </div>
+                        
+                        {% if record.status == 'Completed' %}
+                            <p class="mb-1"><strong>Diagnosis:</strong> {{ record.diagnosis }}</p>
+                            <p class="mb-1"><strong>Prescription:</strong> {{ record.prescription }}</p>
+                        {% elif record.status == 'Cancelled' %}
+                            <p class="text-danger mb-1">Appointment Cancelled</p>
+                            <small>Reason: {{ record.cancel_reason }}</small>
+                        {% else %}
+                            <p class="text-info mb-1">Appointment Booked (Pending)</p>
+                        {% endif %}
+                    </li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

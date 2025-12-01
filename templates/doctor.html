@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Doctor Dashboard</h2>
+
+<form method="POST" class="mb-4">
+    <div class="input-group w-50">
+        <span class="input-group-text">My Availability</span>
+        <input type="text" name="availability" class="form-control" value="{{ current_user.availability }}">
+        <button class="btn btn-primary">Update</button>
+    </div>
+</form>
+
+<h4>My Appointments</h4>
+{% for appt in appointments %}
+<div class="card mb-3 shadow-sm">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <div>
+            <strong>Patient: {{ appt.patient.username }}</strong>
+            <a href="{{ url_for('doctor_view_patient_history', patient_id=appt.patient_id) }}" class="btn btn-sm btn-info ms-2 text-white">View Patient History</a>
+        </div>
+        <span class="badge bg-light text-dark border">{{ appt.date }} at {{ appt.time }}</span>
+    </div>
+    <div class="card-body">
+        <p>Status: <strong class="text-uppercase">{{ appt.status }}</strong></p>
+        
+        {% if appt.status == 'Booked' %}
+        <div class="row">
+            <div class="col-md-6 border-end">
+                <form action="{{ url_for('update_appt_status', id=appt.id) }}" method="POST">
+                    <input type="text" name="diagnosis" placeholder="Diagnosis" class="form-control mb-1" required>
+                    <input type="text" name="prescription" placeholder="Prescription" class="form-control mb-1" required>
+                    <button type="submit" name="action" value="complete" class="btn btn-success btn-sm w-100">Complete & Save</button>
+                </form>
+            </div>
+            <div class="col-md-6">
+                <form action="{{ url_for('update_appt_status', id=appt.id) }}" method="POST">
+                    <input type="text" name="cancel_reason" placeholder="Reason..." class="form-control mb-1" required>
+                    <button type="submit" name="action" value="cancel" class="btn btn-danger btn-sm w-100">Cancel</button>
+                </form>
+            </div>
+        </div>
+        {% elif appt.status == 'Completed' %}
+            <p><strong>Diagnosis:</strong> {{ appt.diagnosis }}</p>
+            <p><strong>Rx:</strong> {{ appt.prescription }}</p>
+        {% endif %}
+    </div>
+</div>
+{% else %}
+<p class="text-muted">No appointments found.</p>
+{% endfor %}
+{% endblock %}

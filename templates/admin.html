@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Admin Dashboard</h2>
+    <form class="d-flex" method="GET" action="{{ url_for('admin_dashboard') }}">
+        <input class="form-control me-2" type="search" name="q" placeholder="Search Doctor/Patient..." aria-label="Search">
+        <button class="btn btn-outline-success" type="submit">Search</button>
+        {% if request.args.get('q') %}
+        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-secondary ms-1">Reset</a>
+        {% endif %}
+    </form>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header bg-dark text-white">Manage Doctors</div>
+    <div class="card-body">
+        <details class="mb-3">
+            <summary class="btn btn-sm btn-outline-primary mb-2">Add New Doctor</summary>
+            <form action="{{ url_for('add_doctor') }}" method="POST" class="row g-2 p-2 border">
+                <div class="col-md-2"><input type="text" name="username" placeholder="Name" class="form-control" required></div>
+                <div class="col-md-2"><input type="password" name="password" placeholder="Password" class="form-control" required></div>
+                <div class="col-md-2"><input type="text" name="specialization" placeholder="Spec." class="form-control" required></div>
+                <div class="col-md-2"><input type="text" name="registration_number" placeholder="Reg. No" class="form-control" required></div>
+                <div class="col-md-2">
+                    <select name="department_id" class="form-control">
+                        {% for d in departments %}<option value="{{ d.id }}">{{ d.name }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2"><button class="btn btn-success w-100">Add</button></div>
+            </form>
+        </details>
+
+        <table class="table table-sm">
+            <thead><tr><th>Name</th><th>Dept</th><th>Spec</th><th>Availability</th><th>Actions</th></tr></thead>
+            <tbody>
+                {% for doc in doctors %}
+                <tr>
+                    <td>{{ doc.username }}</td>
+                    <td>{{ doc.department.name }}</td>
+                    <td>{{ doc.specialization }}</td>
+                    <td>{{ doc.availability }}</td>
+                    <td>
+                        <a href="{{ url_for('edit_doctor_admin', id=doc.id) }}" class="btn btn-sm btn-warning">Edit</a>
+                        <a href="{{ url_for('delete_user', id=doc.id) }}" class="btn btn-sm btn-danger">Delete</a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5" class="text-center text-muted">No doctors found matching query.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header bg-info text-white">Manage Patients</div>
+    <div class="card-body">
+        <table class="table table-sm table-striped">
+            <thead><tr><th>Username</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody>
+                {% for p in patients %}
+                <tr>
+                    <td>{{ p.username }}</td>
+                    <td>
+                        {% if p.is_blacklisted %}<span class="badge bg-danger">Blacklisted</span>
+                        {% else %}<span class="badge bg-success">Active</span>{% endif %}
+                    </td>
+                    <td>
+                        <a href="{{ url_for('toggle_blacklist', id=p.id) }}" class="btn btn-sm btn-secondary">
+                            {% if p.is_blacklisted %}Whitelist{% else %}Blacklist{% endif %}
+                        </a>
+                        <a href="{{ url_for('delete_user', id=p.id) }}" class="btn btn-sm btn-danger">Delete</a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="3" class="text-center text-muted">No patients found matching query.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header bg-secondary text-white">Manage All Appointments</div>
+    <div class="card-body">
+        <table class="table table-bordered table-sm">
+            <thead><tr><th>ID</th><th>Patient</th><th>Doctor</th><th>Date</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody>
+                {% for a in appts %}
+                <tr>
+                    <td>{{ a.id }}</td>
+                    <td>{{ a.patient.username }}</td>
+                    <td>{{ a.doctor.username }}</td>
+                    <td>{{ a.date }} {{ a.time }}</td>
+                    <td>{{ a.status }}</td>
+                    <td>
+                        <a href="{{ url_for('delete_appointment', id=a.id) }}" class="text-danger" onclick="return confirm('Permanently delete this record?');">Delete</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Patient Dashboard</h2>
+    <a href="{{ url_for('edit_profile') }}" class="btn btn-outline-primary">Update Profile</a>
+</div>
+
+<form action="{{ url_for('patient_dashboard') }}" method="GET" class="mb-4">
+    <div class="input-group">
+        <input type="text" name="q" class="form-control" placeholder="Search doctor by name or specialization...">
+        <button class="btn btn-primary" type="submit">Search</button>
+        <a href="{{ url_for('patient_dashboard') }}" class="btn btn-secondary">Reset</a>
+    </div>
+</form>
+
+<div class="row mb-4">
+    <h4>Book a Doctor</h4>
+    {% if not doctors %}
+    <p class="text-muted">No doctors found matching your search.</p>
+    {% endif %}
+    
+    {% for doc in doctors %}
+    <div class="col-md-4">
+        <div class="card p-3 mb-2 shadow-sm">
+            <h5>Dr. {{ doc.username }}</h5>
+            <p class="mb-1 text-muted">{{ doc.specialization }} | {{ doc.department.name }}</p>
+            <p class="small text-info">General Availability: {{ doc.availability }}</p>
+            
+            <form action="{{ url_for('book_appointment', doc_id=doc.id) }}" method="POST">
+                <label class="small">Select Date (Next 7 Days):</label>
+                <select name="date" class="form-control form-control-sm mb-2">
+                    {% for d in available_dates %}
+                    <option value="{{ d }}">{{ d }}</option>
+                    {% endfor %}
+                </select>
+                
+                <select name="time" class="form-control form-control-sm mb-2">
+                    <option>09:00</option><option>10:00</option><option>11:00</option>
+                    <option>12:00</option><option>14:00</option><option>15:00</option>
+                    <option>16:00</option><option>17:00</option>
+                </select>
+                <button class="btn btn-primary btn-sm w-100">Book Appointment</button>
+            </form>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<h4>My Medical History & Appointments</h4>
+<table class="table table-striped">
+    <thead><tr><th>Date/Time</th><th>Doctor</th><th>Diagnosis / Status</th><th>Actions</th></tr></thead>
+    <tbody>
+        {% for a in history %}
+        <tr>
+            <td>{{ a.date }} at {{ a.time }}</td>
+            <td>Dr. {{ a.doctor.username }}</td>
+            <td>
+                {% if a.status == 'Completed' %}
+                    <span class="text-success fw-bold">Diagnosis:</span> {{ a.diagnosis }}<br>
+                    <span class="text-muted small">Rx: {{ a.prescription }}</span>
+                {% elif a.status == 'Cancelled' %}
+                    <span class="badge bg-danger">Cancelled</span><br>
+                    <small>Reason: {{ a.cancel_reason }}</small>
+                {% else %}
+                    <span class="badge bg-primary">Booked</span>
+                {% endif %}
+            </td>
+            <td>
+                {% if a.status == 'Booked' %}
+                    <a href="{{ url_for('reschedule_appt', id=a.id) }}" class="btn btn-warning btn-sm">Reschedule</a>
+                    <a href="{{ url_for('patient_cancel', id=a.id) }}" class="btn btn-danger btn-sm" onclick="return confirm('Cancel this appointment?')">Cancel</a>
+                {% else %}
+                    <span class="text-muted">-</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
